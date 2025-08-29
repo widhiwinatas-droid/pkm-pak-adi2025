@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dropdown to innerHTML</title>
+</head>
+<body>
+
+<select id="myDropdown" onchange="updateContent()">
+  <option value="apple123">Apple</option>
+  <option value="banana">Banana</option>
+  <option value="orange">Orange</option>
+</select>
+
+<div id="displayArea"></div>
+
+<script>
+function updateContent() {
+  const dropdown = document.getElementById('myDropdown');
+  const selectedOption = dropdown.options[dropdown.selectedIndex];
+  
+  // To display the text content of the selected option:
+  const selectedText = selectedOption.textContent; 
+
+  // To display the value of the selected option:
+  const selectedValue = selectedOption.value; 
+
+  const displayArea = document.getElementById('displayArea');
+  displayArea.innerHTML = "Selected: " + selectedValue; // Or selectedValue
+}
+</script>
+
+</body>
+</html>

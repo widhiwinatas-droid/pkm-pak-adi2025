@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/non-cartesian-zoom.js"></script>
+<script src="https://code.highcharts.com/modules/mouse-wheel-zoom.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/modules/accessibility.js"></script>
+<script src="https://code.highcharts.com/themes/adaptive.js"></script>
+    <!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+<style>* {
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        sans-serif;
+}
+
+.highcharts-figure {
+    min-width: 320px;
+    max-width: 800px;
+    margin: 1em auto;
+}
+
+input[type="number"] {
+    min-width: 50px;
+}
+
+.highcharts-description {
+    margin: 0.3rem 10px;
+}
+</style>
+</head>
+
+
+<body onload="myFunction()">
+   
+   <form>
+  <select id="mySelect" onchange="myFunction()">
+    <option  selected>data_tabel/januari</option>
+    <option>data_tabel/februari</option>
+    <option>data_tabel/maret</option>
+    <option>data_tabel/april</option>
+  </select>
+</form>
+
+<p id="demo"></p>
+
+<figure class="highcharts-figure">
+    <div id="container"></div>
+  
+</figure>
+   
+   <script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAWftkTriG6_QhvVTRFQ0-wJ3QLqscPJyQ",
+  authDomain: "tanam-a2822.firebaseapp.com",
+  databaseURL: "https://tanam-a2822-default-rtdb.firebaseio.com",
+  projectId: "tanam-a2822",
+  storageBucket: "tanam-a2822.firebasestorage.app",
+  messagingSenderId: "786090362959",
+  appId: "1:786090362959:web:1c44626efa6e63da24c23a",
+  measurementId: "G-RJQB5J2990"
+        };
+
+const app = firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+
+
+function myFunction() {
+var x = document.getElementById("mySelect");
+var i = x.selectedIndex;
+var dbRef = firebase.database().ref(x.options[i].text);
+// Listen for changes
+dbRef.on('value', (snapshot) => {
+    const firebaseData = snapshot.val();
+    const chartData = [];
+
+    // Process Firebase data into Highcharts format
+    for (const key in firebaseData) {
+        if (firebaseData.hasOwnProperty(key)) {
+            chartData.push({
+                name: key,
+                y: firebaseData[key]
+            });
+        }
+    }
+
+ 
+        // Initialize Highcharts chart if it's the first data load
+        myHighchartInstance = Highcharts.chart('container', {
+             chart: {
+        type: 'pie',
+        zooming: {
+            type: 'xy'
+        },
+        panning: {
+            enabled: true,
+            type: 'xy'
+        },
+        panKey: 'shift'
+    },
+    title: {
+        text: 'Header'
+    },
+    tooltip: {
+        valueSuffix: 'buah'
+    },
+    subtitle: {
+        text:
+        'subhead'
+    },
+    plotOptions: {
+        pie: {
+            allowPointSelect: true,
+            cursor: 'pointer',
+            dataLabels: [{
+                enabled: true,
+                distance: 20
+            }, {
+                enabled: true,
+                distance: -40,
+               // format: '{point.percentage:.1f}%',
+                format: '{point.percentage:.1f}%',
+                style: {
+                    fontSize: '1.2em',
+                    textOutline: 'none',
+                    opacity: 0.7
+                },
+                /*
+                filter: {
+                    operator: '>',
+                    property: 'percentage',
+                    value: 10
+                }
+                    */
+            }]
+        }
+    },
+            series: [{
+                name: 'Data',
+                data: chartData
+            }]
+        });
+    }
+);
+
+}
+    /*
+        Highcharts.chart('container', {
+    chart: {
+        type: 'pie',
+        zooming: {
+            type: 'xy'
+        },
+        panning: {
+            enabled: true,
+            type: 'xy'
+        },
+        panKey: 'shift'
+    },
+    title: {
+        text: 'Egg Yolk Composition'
+    },
+    tooltip: {
+        valueSuffix: '%'
+    },
+    subtitle: {
+        text:
+        'aa'
+    },
+    plotOptions: {
+        pie: {
+            allowPointSelect: true,
+            cursor: 'pointer',
+            dataLabels: [{
+                enabled: true,
+                distance: 20
+            }, {
+                enabled: true,
+                distance: -40,
+                format: '{point.percentage:.1f}%',
+                style: {
+                    fontSize: '1.2em',
+                    textOutline: 'none',
+                    opacity: 0.7
+                },
+                filter: {
+                    operator: '>',
+                    property: 'percentage',
+                    value: 10
+                }
+            }]
+        }
+    },
+    series: [
+        {
+            name: 'Percentage',
+            colorByPoint: true,
+            data: [
+                {
+                    name: 'Water',
+                    y: 55.02
+                },
+                {
+                    name: 'Fat',
+                    sliced: true,
+                    selected: true,
+                    y: 26.71
+                },
+                {
+                    name: 'Carbohydrates',
+                    y: 1.09
+                },
+                
+             
+            ]
+        }
+    ]
+});
+*/
+    </script>
+</body>
+</html>
